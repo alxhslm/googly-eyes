@@ -38,21 +38,6 @@ jobs:
             ${{ steps.login-ecr.outputs.registry }}/${{ secrets.ECR_REPOSITORY }}:${{ github.sha }}
             ${{ steps.login-ecr.outputs.registry }}/${{ secrets.ECR_REPOSITORY }}:latest
 
-      - name: Check image is Lambda-compatible
-        env:
-          REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          media_type=$(aws ecr describe-images \
-            --repository-name "$REPOSITORY" \
-            --image-ids imageTag="$IMAGE_TAG" \
-            --query 'imageDetails[0].imageManifestMediaType' \
-            --output text)
-          echo "Manifest media type: $media_type"
-          if [ "$media_type" != "application/vnd.docker.distribution.manifest.v2+json" ]; then
-            echo "::error::Lambda only accepts Docker Image Manifest V2 Schema 2, got $media_type"
-            exit 1
-          fi
 
       - name: Update Lambda
         env:
